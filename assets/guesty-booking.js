@@ -37,15 +37,18 @@
       const desc = (l.publicDescription?.summary || l.description || '').toString().trim();
       const short = desc.length > 90 ? desc.slice(0, 90).trim() + '...' : desc;
       const p = l.prices?.basePrice ?? l.prices?.price;
-      const city = l.address?.city || '';
+      const a = l.address || {};
+      const city = a.full || [a.street, a.neighborhood, a.city, a.state, a.country].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i).join(', ');
+      const num = (v, one, many) => v == null || v === '' ? '' : `${esc(v)} ${Number(v) === 1 ? one : many}`;
+      const meta = [num(l.accommodates, 'Guest', 'Guests'), num(l.bedrooms, 'Bedroom', 'Bedrooms'), num(l.bathrooms, 'Bathroom', 'Bathrooms')].filter(Boolean).join(' · ');
       return `<div class="room">
         <a class="room-img" href="${href}">
           <img loading="lazy" src="${esc(img(l))}" alt="${esc(l.title || '')}">
           ${city ? `<span class="badge-city">${esc(city)}</span>` : ''}
-          ${p != null ? `<span class="badge-price">${esc(l.prices?.currency || '')} ${Number(p).toLocaleString()} / night</span>` : ''}
+          ${p != null ? `<span class="badge-price">${esc(l.prices?.currency || '')} ${Number(p).toLocaleString()} / Night</span>` : ''}
         </a>
         <h3>${esc(l.title || l.nickname || 'Untitled')}</h3>
-        <div class="room-meta">${esc(l.accommodates ?? '-')} guests · ${esc(l.bedrooms ?? '-')} bd · ${esc(l.bathrooms ?? '-')} ba</div>
+        <div class="room-meta">${meta}</div>
         <p>${esc(short)}</p>
         <a class="book-now" href="${href}">Book Now</a>
       </div>`;
@@ -155,7 +158,7 @@
         </div>
         <aside class="d-side">
           <h3 class="d-title">Add dates for prices</h3>
-          ${p != null ? `<div class="d-from">From <b>${esc(cur)} ${esc(p)}</b> / night</div>` : ''}
+          ${p != null ? `<div class="d-from">From <b>${esc(cur)} ${esc(p)}</b> / Night</div>` : ''}
           <div class="dp-box">
             <div class="dp-fields">
               <button type="button" class="dp-field" data-f-ci><span>CHECK-IN</span><em data-ci-txt>Add date</em></button>
@@ -268,7 +271,7 @@
       function drawCal() {
         const second = new Date(view.getFullYear(), view.getMonth() + 1, 1);
         const minView = parse(today); minView.setDate(1);
-        const need = ci && !co ? `<div class="dp-hint">Minimum stay: ${minN(ci)} night${minN(ci) > 1 ? 's' : ''}</div>` : '';
+        const need = ci && !co ? `<div class="dp-hint">Minimum stay: ${minN(ci)} Night${minN(ci) > 1 ? 's' : ''}</div>` : '';
         pop.innerHTML = `
           <div class="dp-head">
             <div><h4>Select dates</h4><p>Add your travel dates for exact pricing</p></div>
@@ -337,7 +340,7 @@
           const sub = m.subTotalPrice ?? (acc + clean);
           avail.innerHTML = `<div class="chip ok">✓ Available ${esc(ci)} → ${esc(co)}</div>
             <div class="dp-quote">
-              <div><span>${n} night${n > 1 ? 's' : ''}</span><b>${esc(money(acc, c))}</b></div>
+              <div><span>${n} Night${n > 1 ? 's' : ''}</span><b>${esc(money(acc, c))}</b></div>
               ${clean ? `<div><span>Cleaning fee</span><b>${esc(money(clean, c))}</b></div>` : ''}
               ${tax ? `<div><span>Taxes</span><b>${esc(money(tax, c))}</b></div>` : ''}
               <div class="tot"><span>Total</span><b>${esc(money(sub + tax, c))}</b></div>
